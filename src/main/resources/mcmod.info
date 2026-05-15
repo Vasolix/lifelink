@@ -1,0 +1,16 @@
+[
+{
+  "modid": "lifelink",
+  "name": "LifeLink",
+  "description": "Lie la vie et la faim des joueurs presents dans les groupes LifeLink.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "",
+  "updateUrl": "",
+  "authorList": ["vasolix"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
