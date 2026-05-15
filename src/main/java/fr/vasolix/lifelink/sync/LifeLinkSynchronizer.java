@@ -2,6 +2,7 @@ package fr.vasolix.lifelink.sync;
 
 import fr.vasolix.lifelink.reset.LifeLinkGameResetManager;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.FoodStats;
 import net.minecraft.server.MinecraftServer;
@@ -39,6 +40,8 @@ public class LifeLinkSynchronizer {
     }
 
     private void syncPlayers(List<EntityPlayerMP> players) {
+        updateMaxHealth(players);
+
         SyncTarget healthTarget = null;
         SyncTarget foodTarget = null;
         int onlineCount = 0;
@@ -87,6 +90,20 @@ public class LifeLinkSynchronizer {
         }
 
         rememberPlayerState(players);
+    }
+
+    private void updateMaxHealth(List<EntityPlayerMP> players) {
+        float maxHealth = Math.max(1, players.size()) * 10.0F;
+        for (EntityPlayerMP player : players) {
+            if (player == null) {
+                continue;
+            }
+
+            player.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(maxHealth);
+            if (!player.isDead && player.getHealth() > maxHealth) {
+                player.setHealth(maxHealth);
+            }
+        }
     }
 
     private void applyHealth(EntityPlayerMP player, float health) {
