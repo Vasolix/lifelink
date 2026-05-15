@@ -1,11 +1,11 @@
 package fr.vasolix.lifelink;
 
-import fr.vasolix.lifelink.command.CommandLifeLink;
+import fr.vasolix.lifelink.reset.LifeLinkGameResetManager;
 import fr.vasolix.lifelink.sync.LifeLinkSynchronizer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 
 @Mod(modid = LifeLink.MOD_ID, name = LifeLink.NAME, version = LifeLink.VERSION, acceptableRemoteVersions = "*")
 public class LifeLink {
@@ -16,10 +16,11 @@ public class LifeLink {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new LifeLinkSynchronizer());
+        MinecraftForge.EVENT_BUS.register(LifeLinkGameResetManager.INSTANCE);
     }
 
     @Mod.EventHandler
-    public void serverStarting(FMLServerStartingEvent event) {
-        event.registerServerCommand(new CommandLifeLink());
+    public void serverStopped(FMLServerStoppedEvent event) {
+        LifeLinkGameResetManager.INSTANCE.deleteWorldAfterShutdown();
     }
 }

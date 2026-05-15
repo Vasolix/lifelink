@@ -1,6 +1,6 @@
 package fr.vasolix.lifelink.sync;
 
-import fr.vasolix.lifelink.storage.LifeLinkData;
+import fr.vasolix.lifelink.reset.LifeLinkGameResetManager;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.FoodStats;
@@ -14,8 +14,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 public class LifeLinkSynchronizer {
@@ -26,7 +26,7 @@ public class LifeLinkSynchronizer {
 
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || applyingSync) {
+        if (event.phase != TickEvent.Phase.END || applyingSync || LifeLinkGameResetManager.INSTANCE.isResetInProgress()) {
             return;
         }
 
@@ -35,23 +35,14 @@ public class LifeLinkSynchronizer {
             return;
         }
 
-        LifeLinkData data = LifeLinkData.get(server);
-        for (Set<LifeLinkData.LinkedPlayer> group : data.getGroups().values()) {
-            syncGroup(server.getPlayerList().getPlayers(), group);
-        }
+        syncPlayers(server.getPlayerList().getPlayers());
     }
 
-    private void syncGroup(Iterable<EntityPlayerMP> onlinePlayers, Set<LifeLinkData.LinkedPlayer> linkedPlayers) {
-        Map<UUID, EntityPlayerMP> onlineByUuid = new HashMap<UUID, EntityPlayerMP>();
-        for (EntityPlayerMP player : onlinePlayers) {
-            onlineByUuid.put(player.getUniqueID(), player);
-        }
-
+    private void syncPlayers(List<EntityPlayerMP> players) {
         SyncTarget healthTarget = null;
         SyncTarget foodTarget = null;
         int onlineCount = 0;
-        for (LifeLinkData.LinkedPlayer linkedPlayer : linkedPlayers) {
-            EntityPlayerMP player = onlineByUuid.get(linkedPlayer.uuid);
+        for (EntityPlayerMP player : players) {
             if (player == null || player.isDead) {
                 continue;
             }
@@ -72,14 +63,13 @@ public class LifeLinkSynchronizer {
         }
 
         if ((healthTarget == null && foodTarget == null) || onlineCount < 2) {
-            rememberGroupState(onlineByUuid, linkedPlayers);
+            rememberPlayerState(players);
             return;
         }
 
         applyingSync = true;
         try {
-            for (LifeLinkData.LinkedPlayer linkedPlayer : linkedPlayers) {
-                EntityPlayerMP player = onlineByUuid.get(linkedPlayer.uuid);
+            for (EntityPlayerMP player : players) {
                 if (player == null || player.isDead) {
                     continue;
                 }
@@ -96,7 +86,7 @@ public class LifeLinkSynchronizer {
             applyingSync = false;
         }
 
-        rememberGroupState(onlineByUuid, linkedPlayers);
+        rememberPlayerState(players);
     }
 
     private void applyHealth(EntityPlayerMP player, float health) {
@@ -131,9 +121,8 @@ public class LifeLinkSynchronizer {
         );
     }
 
-    private void rememberGroupState(Map<UUID, EntityPlayerMP> onlineByUuid, Set<LifeLinkData.LinkedPlayer> linkedPlayers) {
-        for (LifeLinkData.LinkedPlayer linkedPlayer : linkedPlayers) {
-            EntityPlayerMP player = onlineByUuid.get(linkedPlayer.uuid);
+    private void rememberPlayerState(List<EntityPlayerMP> players) {
+        for (EntityPlayerMP player : players) {
             if (player != null && !player.isDead) {
                 lastStates.put(player.getUniqueID(), PlayerState.from(player));
             }

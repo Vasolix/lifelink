@@ -2,7 +2,7 @@
 {
   "modid": "lifelink",
   "name": "LifeLink",
-  "description": "Lie la vie et la faim des joueurs presents dans les groupes LifeLink.",
+  "description": "Lie automatiquement la vie et la faim de tous les joueurs connectes.",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "",
